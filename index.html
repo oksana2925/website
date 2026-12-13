@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цифровий камертон Харкова | Спадщина ХМФК ім. Б. М. Лятошинського</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифти: класичний академічний Cormorant Garamond та сучасний Manrope -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Manrope"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#090E1A',
+                            900: '#0F172A',
+                            800: '#1E293B',
+                        },
+                        parchment: {
+                            50: '#FDFCFA',
+                            100: '#FAF8F5',
+                            200: '#F1ECE1',
+                            300: '#E2D8C5',
+                        },
+                        brass: {
+                            400: '#D4AF37',
+                            500: '#B48A3E',
+                            600: '#926D2B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-parchment-100 text-navy-900 font-sans antialiased selection:bg-brass-500 selection:text-white">
+
+    <!-- Верхня навігаційна панель -->
+    <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md text-parchment-50 border-b border-brass-500/30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Логотип та назва -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brass-400 to-brass-600 flex items-center justify-center text-navy-950 shadow-md group-hover:scale-105 transition-transform">
+                        <!-- Іконка камертона (SVG) -->
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 3v9a3 3 0 0 0 6 0V3"/>
+                            <path d="M12 15v6"/>
+                            <path d="M9 21h6"/>
+                            <circle cx="12" cy="7" r="1" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-serif text-lg sm:text-xl font-bold tracking-wide text-parchment-50 block leading-none">
+                            Цифровий камертон Харкова
+                        </span>
+                        <span class="text-[11px] uppercase tracking-widest text-brass-400 font-medium hidden sm:block mt-1">
+                            Спадщина ХМФК ім. Б. М. Лятошинського
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Навігація для десктопу -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-parchment-200">
+                    <a href="#about" class="hover:text-brass-400 transition-colors">Про проєкт</a>
+                    <a href="#architecture" class="hover:text-brass-400 transition-colors">3D-оцифрування будівлі</a>
+                    <a href="#catalog" class="hover:text-brass-400 transition-colors">Цифровий каталог</a>
+                    <a href="#value" class="hover:text-brass-400 transition-colors">Практична цінність</a>
+                    <a href="#documents" class="hover:text-brass-400 transition-colors">Документи та QR</a>
+                </nav>
+
+                <!-- Кнопка режиму 5-хвилинного пітчу -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="togglePitchHelper()" id="pitchToggleBtn"
+                        class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-brass-500 hover:bg-brass-400 text-navy-950 font-semibold text-xs sm:text-sm transition-all shadow-md cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span>Режим 5-хв пітчу</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Висувна панель підказок та таймера для 5-хвилинного виступу -->
+    <div id="pitchHelperBar" class="hidden fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 bg-navy-900 text-parchment-50 rounded-2xl border border-brass-500/50 shadow-2xl p-5">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-bold text-sm text-brass-400 uppercase tracking-wider">Шпаргалка спікера (5 хв)</span>
+            </div>
+            <button onclick="togglePitchHelper()" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
+        </div>
+        
+        <!-- Таймер -->
+        <div class="flex items-center justify-between bg-navy-950 rounded-xl p-3 mb-3 border border-slate-800">
+            <div>
+                <div class="text-[11px] text-slate-400 uppercase">Таймер виступу</div>
+                <div id="pitchTimerDisplay" class="text-2xl font-mono font-bold text-parchment-50">05:00</div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="startStopTimer()" id="timerActionBtn" class="px-3 py-1.5 rounded-lg bg-brass-500 text-navy-950 text-xs font-bold hover:bg-brass-400">Старт</button>
+                <button onclick="resetTimer()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-medium hover:bg-slate-700">Скинути</button>
+            </div>
+        </div>
+
+        <!-- Швидкі переходи по тезах виступу -->
+        <div class="space-y-2 text-xs text-slate-300 max-h-52 overflow-y-auto pr-1">
+            <a href="#about" class="block p-2 rounded-lg bg-navy-800/70 hover:bg-navy-800 border-l-2 border-brass-500">
+                <strong class="text-brass-400">0:00–1:15 | Проблема:</strong> Найстаріший музичний заклад (з 1883 р.) у прифронтовому Харкові. Подвійна загроза: війна та старіння паперу/носіїв.
+            </a>
+            <a href="#architecture" class="block p-2 rounded-lg bg-navy-800/70 hover:bg-navy-800 border-l-2 border-brass-500">
+                <strong class="text-brass-400">1:15–2:15 | Будівля 3D:</strong> Історичний корпус на Гімназійній наб., 1А та унікальна акустика Великого залу потребують лазерного 3D-сканування.
+            </a>
+            <a href="#catalog" class="block p-2 rounded-lg bg-navy-800/70 hover:bg-navy-800 border-l-2 border-brass-500">
+                <strong class="text-brass-400">2:15–3:30 | Демо каталогу:</strong> Покажіть фільтри та відкрийте картку «Партитура Б. Лятошинського» або «Афіші Декади».
+            </a>
+            <a href="#value" class="block p-2 rounded-lg bg-navy-800/70 hover:bg-navy-800 border-l-2 border-brass-500">
+                <strong class="text-brass-400">3:30–4:30 | Цінність:</strong> Страховий фонд + відкриті ноти для музикантів світу + культурна дипломатія.
+            </a>
+            <a href="#documents" class="block p-2 rounded-lg bg-navy-800/70 hover:bg-navy-800 border-l-2 border-brass-500">
+                <strong class="text-brass-400">4:30–5:00 | Фінал та QR:</strong> Запропонуйте комісії відсканувати QR-код на паспорт проєкту.
+            </a>
+        </div>
+    </div>
+
+    <!-- Головний екран (Hero Section) -->
+    <section class="relative bg-navy-900 text-parchment-50 overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28">
+        <!-- Декоративний нотний стан на фоні -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none flex flex-col justify-center gap-4">
+            <div class="w-full h-px bg-brass-400"></div>
+            <div class="w-full h-px bg-brass-400"></div>
+            <div class="w-full h-px bg-brass-400"></div>
+            <div class="w-full h-px bg-brass-400"></div>
+            <div class="w-full h-px bg-brass-400"></div>
+        </div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-brass-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brass-500/15 border border-brass-500/40 text-brass-400 text-xs sm:text-sm font-medium mb-6">
+                    <span>Ініціатива захисту культурної спадщини • Засновано у 1883 році</span>
+                </div>
+
+                <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-parchment-50 mb-6">
+                    Цифровий камертон Харкова: <span class="text-brass-400 italic">збереження та оцифрування</span> спадщини коледжу ім. Б. М. Лятошинського
+                </h1>
+
+                <p class="text-base sm:text-lg lg:text-xl text-slate-300 leading-relaxed mb-8 max-w-3xl">
+                    Комплексна цифрова екосистема для порятунку, наукової каталогізації та відкритого доступу до унікальних нотних фондів, історичних афіш та архітектурної пам’ятки КЗ «Харківський музичний фаховий коледж ім. Б. М. Лятошинського» в умовах прифронтового міста.
+                </p>
+
+                <!-- Кнопки дій -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#catalog" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brass-500 hover:bg-brass-400 text-navy-950 font-bold text-base transition-all shadow-lg">
+                        <span>Дослідити цифровий архів</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                    <a href="#documents" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-navy-800 hover:bg-slate-800 text-parchment-50 border border-slate-600 font-semibold text-base transition-all">
+                        <svg class="w-5 h-5 text-brass-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Паспорт проєкту та QR-код</span>
+                    </a>
+                    <a href="https://hmu.net.ua/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-transparent hover:bg-white/5 text-slate-300 border border-slate-700 text-sm font-medium transition-all">
+                        <span>Офіційний сайт коледжу</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Ключові показники (4 картки) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14 pt-10 border-t border-slate-800">
+                <div class="bg-navy-800/60 rounded-2xl p-5 border border-slate-800">
+                    <div class="font-serif text-3xl font-bold text-brass-400">1883 рік</div>
+                    <div class="text-sm font-semibold text-parchment-50 mt-1">Понад 140 років історії</div>
+                    <p class="text-xs text-slate-400 mt-1">Один із найстаріших мистецьких закладів України (витоки з 1871 р.)</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-2xl p-5 border border-slate-800">
+                    <div class="font-serif text-3xl font-bold text-brass-400">3 об'єкти</div>
+                    <div class="text-sm font-semibold text-parchment-50 mt-1">Ноти • Афіші • Будівля 3D</div>
+                    <p class="text-xs text-slate-400 mt-1">Комплексна фіксація рухомої та нерухомої спадщини</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-2xl p-5 border border-slate-800">
+                    <div class="font-serif text-3xl font-bold text-brass-400">53 аудиторії</div>
+                    <div class="text-sm font-semibold text-parchment-50 mt-1">Та 2 історичні концертні зали</div>
+                    <p class="text-xs text-slate-400 mt-1">Унікальний акустичний простір на Гімназійній набережній, 1А</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-2xl p-5 border border-slate-800">
+                    <div class="font-serif text-3xl font-bold text-brass-400">24/7 доступ</div>
+                    <div class="text-sm font-semibold text-parchment-50 mt-1">Відкритий страховий фонд</div>
+                    <p class="text-xs text-slate-400 mt-1">Захист від воєнних ризиків та інтеграція в світову науку</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Блок 2: Проблема та актуальність у прифронтовому Харкові -->
+    <section id="about" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 space-y-6">
+                <div class="text-xs font-bold uppercase tracking-widest text-brass-600">Актуальність та виклик</div>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy-900 leading-tight">
+                    Чому Харкову потрібен «Цифровий камертон» саме зараз?
+                </h2>
+                <p class="text-slate-700 leading-relaxed">
+                    Харківський музичний фаховий коледж ім. Б. М. Лятошинського (відкритий 8 вересня 1883 року на базі Харківського відділення Музичного товариства) є колискою професійної музичної освіти Слобожанщини. Тут викладали А. Бенш, К. Горський, Р. Геника, формувалася національна виконавська та композиторська школа.
+                </p>
+                <p class="text-slate-700 leading-relaxed">
+                    Сьогодні унікальні нотні фонди бібліотеки, архівні концертні афіші та сама історична будівля коледжу перебувають у зоні постійних ракетно-дронових атак на центр Харкова, де вже зазнали пошкоджень низка мистецьких пам’яток та закладів освіти.
+                </p>
+                
+                <div class="bg-parchment-200/80 border-l-4 border-brass-500 p-5 rounded-r-2xl">
+                    <p class="text-sm font-medium text-navy-900">
+                        <strong>Головна ідея:</strong> як фізичний камертон задає еталон чистого звучання, так «Цифровий камертон Харкова» фіксує еталонний стан музичної та архітектурної спадщини, роблячи її невразливою до руйнувань і доступною всьому світу.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Картки загроз та рішень -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-parchment-300">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center font-bold mb-4">01</div>
+                    <h3 class="font-serif text-xl font-bold text-navy-900 mb-2">Воєнні ризики прифронтового міста</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Вибухові хвилі, перепади температур та загроза влучань створюють критичний ризик безповоротної втрати паперових партитур та історичних інтер’єрів.
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-parchment-300">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-brass-600 flex items-center justify-center font-bold mb-4">02</div>
+                    <h3 class="font-serif text-xl font-bold text-navy-900 mb-2">Крихкість раритетних носіїв</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Нотні видання кінця XIX — початку XX ст. та афіші концертного життя Харкова руйнуються від часу та потребують безконтактного сканування високої роздільності.
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-parchment-300">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-navy-800 flex items-center justify-center font-bold mb-4">03</div>
+                    <h3 class="font-serif text-xl font-bold text-navy-900 mb-2">Вразливість історичної архітектури</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Історичний корпус на Гімназійній набережній, 1А має унікальну ліпнину та акустику залів, які неможливо відтворити без попередніх точних 3D-обмірів.
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-parchment-300">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold mb-4">04</div>
+                    <h3 class="font-serif text-xl font-bold text-navy-900 mb-2">Закритість локальних архівів</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Без оцифрування рідкісні партитури доступні лише в читальному залі, тоді як цифрова платформа відкриває їх музикантам України, Європи та світу.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Блок 3: Архітектурна спадщина — 3D-оцифрування самої будівлі коледжу -->
+    <section id="architecture" class="py-16 sm:py-24 bg-navy-900 text-parchment-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-widest text-brass-400 mb-2">Нерухома культурна спадщина</div>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-parchment-50">
+                        Оцифрування історичної будівлі коледжу (Гімназійна набережна, 1А)
+                    </h2>
+                </div>
+                <p class="text-sm text-slate-300 max-w-xl">
+                    Будівля коледжу — це не просто стіни навчального закладу, а жива історико-архітектурна пам’ятка музичного Харкова, яка також потребує цифрової фіксації.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Інтерактивний переглядач зон будівлі -->
+                <div class="lg:col-span-7 bg-navy-800 rounded-3xl p-6 sm:p-8 border border-slate-700 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap gap-2 mb-6" id="buildingTabs">
+                            <button onclick="selectBuildingZone(0)" class="building-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brass-500 text-navy-950 transition-all cursor-pointer">
+                                1. Фасад та історичний корпус
+                            </button>
+                            <button onclick="selectBuildingZone(1)" class="building-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-slate-700 transition-all cursor-pointer">
+                                2. Великий та Малий концертні зали
+                            </button>
+                            <button onclick="selectBuildingZone(2)" class="building-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-slate-700 transition-all cursor-pointer">
+                                3. Бібліотека та студія звукозапису
+                            </button>
+                        </div>
+
+                        <!-- Візуалізація 3D-сканування (архітектурне креслення SVG + опис) -->
+                        <div class="bg-navy-950 rounded-2xl p-6 border border-slate-800 mb-6 relative overflow-hidden">
+                            <div class="flex items-center justify-between text-xs font-mono text-brass-400 mb-4">
+                                <span id="zoneCode">SCAN-ID: KMC-BLD-01 • LiDAR + Фотограмметрія</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Точність: ±2 мм</span>
+                            </div>
+                            
+                            <!-- Стилізована архітектурна 3D-сітка будівлі -->
+                            <div class="w-full h-48 sm:h-56 flex items-center justify-center">
+                                <svg class="w-full h-full max-w-md text-brass-400/80" viewBox="0 0 400 180" fill="none" stroke="currentColor" stroke-width="1.2">
+                                    <!-- Координатна сітка 3D-сканера -->
+                                    <line x1="20" y1="160" x2="380" y2="160" stroke-dasharray="4 4" opacity="0.4"/>
+                                    <line x1="40" y1="20" x2="40" y2="170" stroke-dasharray="4 4" opacity="0.4"/>
+                                    <!-- Силует класичного фасаду з колонами та арками -->
+                                    <rect x="65" y="55" width="270" height="105" stroke-width="1.5"/>
+                                    <polygon points="55,55 200,22 345,55" stroke-width="1.5" fill="rgba(180,138,62,0.08)"/>
+                                    <!-- Вікна 2 поверху (арочні) -->
+                                    <path d="M90 95 V75 A10 10 0 0 1 110 75 V95 Z"/>
+                                    <path d="M135 95 V75 A10 10 0 0 1 155 75 V95 Z"/>
+                                    <path d="M190 95 V72 A10 10 0 0 1 210 72 V95 Z" stroke="#D4AF37" stroke-width="1.8"/>
+                                    <path d="M245 95 V75 A10 10 0 0 1 265 75 V95 Z"/>
+                                    <path d="M290 95 V75 A10 10 0 0 1 310 75 V95 Z"/>
+                                    <!-- Вікна 1 поверху -->
+                                    <rect x="90" y="115" width="20" height="28"/>
+                                    <rect x="135" y="115" width="20" height="28"/>
+                                    <rect x="187" y="115" width="26" height="45" stroke="#D4AF37" stroke-width="1.8"/>
+                                    <rect x="245" y="115" width="20" height="28"/>
+                                    <rect x="290" y="115" width="20" height="28"/>
+                                    <!-- Точки лазерного сканування -->
+                                    <circle cx="200" cy="22" r="3" fill="#34D399"/>
+                                    <circle cx="65" cy="55" r="3" fill="#34D399"/>
+                                    <circle cx="335" cy="55" r="3" fill="#34D399"/>
+                                    <circle cx="200" cy="115" r="3" fill="#34D399"/>
+                                    <text x="208" y="34" fill="#94A3B8" font-size="9" font-family="monospace">Хмара точок: 48.2M pts</text>
+                                </svg>
+                            </div>
+
+                            <h3 id="zoneTitle" class="font-serif text-2xl font-bold text-parchment-50 mb-2">
+                                Фасад та архітектурні деталі корпусу (Гімназійна набережна, 1А)
+                            </h3>
+                            <p id="zoneDesc" class="text-sm text-slate-300 leading-relaxed">
+                                Лазерне наземне сканування (LiDAR) та фотограмметрія з високою деталізацією фіксують геометрію фасаду, карнизів, віконних прорізів та декоративних елементів. У разі пошкодження вибуховою хвилею ця модель слугує точним кресленням для автентичної реставрації.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 pt-2 border-t border-slate-700/70">
+                        <span>Формати збереження: <strong>.E57, .LAS, .OBJ, BIM-паспорт</strong></span>
+                        <span class="text-brass-400 font-medium">Використання: реставрація, віртуальний тур, музейна експозиція</span>
+                    </div>
+                </div>
+
+                <!-- Права колонка: Чому 3D-фіксація будівлі критично важлива -->
+                <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                    <div class="bg-navy-800/80 rounded-2xl p-6 border border-slate-700">
+                        <h4 class="font-serif text-xl font-bold text-brass-400 mb-3">Навіщо оцифровувати саму будівлю?</h4>
+                        <ul class="space-y-4 text-sm text-slate-300">
+                            <li class="flex gap-3">
+                                <span class="text-brass-400 font-bold">01.</span>
+                                <div>
+                                    <strong class="text-white block">Документування стану та фіксація збитків</strong>
+                                    Створення «цифрового двійника» дозволяє юридично й технічно зафіксувати автентичний вигляд будівлі та будь-які наслідки обстрілів Харкова.
+                                </div>
+                            </li>
+                            <li class="flex gap-3">
+                                <span class="text-brass-400 font-bold">02.</span>
+                                <div>
+                                    <strong class="text-white block">Збереження акустичного паспорта залів</strong>
+                                    Велика і Мала концертні зали коледжу мають унікальну природну акустику, де виступали світові зірки. 3D-модель фіксує геометрію для збереження акустичних властивостей.
+                                </div>
+                            </li>
+                            <li class="flex gap-3">
+                                <span class="text-brass-400 font-bold">03.</span>
+                                <div>
+                                    <strong class="text-white block">Віртуальний доступ для випускників та світу</strong>
+                                    Можливість провести інтерактивну 3D-екскурсію історичними класами навіть тоді, коли очне відвідування обмежене безпековою ситуацією.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-brass-500/20 to-navy-800 rounded-2xl p-6 border border-brass-500/40">
+                        <div class="text-xs uppercase tracking-wider text-brass-400 font-bold mb-1">Методологічний стандарт</div>
+                        <p class="text-sm text-parchment-100 leading-relaxed">
+                            Оцифрування будівлі здійснюється за європейськими стандартами документування нерухомої спадщини (CIPA Heritage Documentation) із подальшою передачею копії до обласного страхового фонду.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Блок 4: Інтерактивний каталог цифрових об'єктів (Ноти, Афіші, Архітектура) -->
+    <section id="catalog" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+                <div class="text-xs font-bold uppercase tracking-widest text-brass-600 mb-2">Демонстрація цифрового фонду</div>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy-900">
+                    Пілотний каталог культурної спадщини
+                </h2>
+                <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+                    Натисніть на будь-яку картку, щоб відкрити <strong>Цифровий паспорт об’єкта</strong> з метаданими, історичною довідкою та матеріалами з фондів коледжу (<a href="https://hmu.net.ua/" target="_blank" class="text-brass-600 underline hover:text-navy-900">hmu.net.ua</a>).
+                </p>
+            </div>
+
+            <!-- Фільтри категорій -->
+            <div class="flex flex-wrap gap-2" id="catalogFilters">
+                <button onclick="filterCatalog('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-parchment-50 transition-all cursor-pointer">
+                    Усі об'єкти (6)
+                </button>
+                <button onclick="filterCatalog('notes')" data-filter="notes" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-navy-800 border border-parchment-300 hover:border-brass-500 transition-all cursor-pointer">
+                    Нотні фонди
+                </button>
+                <button onclick="filterCatalog('posters')" data-filter="posters" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-navy-800 border border-parchment-300 hover:border-brass-500 transition-all cursor-pointer">
+                    Афіші та програми
+                </button>
+                <button onclick="filterCatalog('architecture')" data-filter="architecture" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-navy-800 border border-parchment-300 hover:border-brass-500 transition-all cursor-pointer">
+                    Архітектура (3D)
+                </button>
+            </div>
+        </div>
+
+        <!-- Сітка карток -->
+        <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Картки рендеряться через JavaScript -->
+        </div>
+    </section>
+
+    <!-- Блок 5: Практична цінність проєкту (Було -> Стало) -->
+    <section id="value" class="py-16 sm:py-24 bg-parchment-200/70 border-y border-parchment-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <div class="text-xs font-bold uppercase tracking-widest text-brass-600 mb-2">Вимірний ефект та користь</div>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy-900 mb-4">
+                    Практична цінність «Цифрового камертона»
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base">
+                    Проєкт поєднує терміновий порятунок архівів із реальною щоденною користю для студентів, викладачів, дослідників та реставраторів.
+                </p>
+            </div>
+
+            <!-- Порівняльна таблиця Було / Стало -->
+            <div class="bg-white rounded-3xl shadow-sm border border-parchment-300 overflow-hidden mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-12 bg-navy-900 text-parchment-50 p-4 sm:p-5 text-xs sm:text-sm font-bold uppercase tracking-wider">
+                    <div class="md:col-span-3 text-brass-400">Напрям роботи</div>
+                    <div class="md:col-span-4 hidden md:block text-slate-300">Як було (Поточний стан)</div>
+                    <div class="md:col-span-5 hidden md:block text-emerald-300">Як стане (Після впровадження)</div>
+                </div>
+                <div class="divide-y divide-parchment-200 text-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-12 p-5 gap-3 items-center">
+                        <div class="md:col-span-3 font-bold text-navy-900">Збереження нот і афіш</div>
+                        <div class="md:col-span-4 text-slate-600"><span class="md:hidden font-semibold text-red-700">Було: </span>Єдині паперові примірники у бібліотеці під загрозою обстрілів та старіння.</div>
+                        <div class="md:col-span-5 text-navy-900 font-medium"><span class="md:hidden font-semibold text-emerald-700">Стало: </span>Страхові майстер-копії (600 DPI TIFF) у хмарному сховищі та відкриті PDF для навчання.</div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 p-5 gap-3 items-center">
+                        <div class="md:col-span-3 font-bold text-navy-900">Історична будівля (1А)</div>
+                        <div class="md:col-span-4 text-slate-600"><span class="md:hidden font-semibold text-red-700">Було: </span>Відсутність точних цифрових обмірів фасаду та акустичних залів для реставрації.</div>
+                        <div class="md:col-span-5 text-navy-900 font-medium"><span class="md:hidden font-semibold text-emerald-700">Стало: </span>Повна 3D-модель та BIM-паспорт будівлі для відновлення та віртуальних екскурсій.</div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 p-5 gap-3 items-center">
+                        <div class="md:col-span-3 font-bold text-navy-900">Освітня та концертна практика</div>
+                        <div class="md:col-span-4 text-slate-600"><span class="md:hidden font-semibold text-red-700">Було: </span>Доступ до рідкісних партитур лише фізично в Харкові; вимушені перерви в роботі.</div>
+                        <div class="md:col-span-5 text-navy-900 font-medium"><span class="md:hidden font-semibold text-emerald-700">Стало: </span>Миттєвий онлайн-доступ для 300+ студентів коледжу, учасників конкурсів та виконавців світу.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 ключові опори цінності -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-2xl p-6 border border-parchment-300">
+                    <div class="text-brass-600 font-serif text-2xl font-bold mb-2">1. Безпека</div>
+                    <p class="text-sm text-slate-600">Створення розподіленого цифрового страхового фонду рятує унікальну спадщину незалежно від безпекової ситуації в регіоні.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-parchment-300">
+                    <div class="text-brass-600 font-serif text-2xl font-bold mb-2">2. Освіта</div>
+                    <p class="text-sm text-slate-600">Зручна база нот і методичних матеріалів для підготовки до конкурсів («Слобожанські награвання», «На крилах муз», «Сольфеджіада»).</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-parchment-300">
+                    <div class="text-brass-600 font-serif text-2xl font-bold mb-2">3. Реставрація</div>
+                    <p class="text-sm text-slate-600">Лазерна 3D-фіксація дає архітекторам точні дані для відновлення історичної будівлі та збереження її акустики.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-parchment-300">
+                    <div class="text-brass-600 font-serif text-2xl font-bold mb-2">4. Дипломатія</div>
+                    <p class="text-sm text-slate-600">Популяризація творчості Б. Лятошинського та харківської музичної школи як невід'ємної частини європейської культури.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Блок 6: Дорожня карта та інтерактивний конструктор посилання / QR-коду на документ -->
+    <section id="documents" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <!-- Ліва колонка: Дорожня карта реалізації -->
+            <div class="lg:col-span-6">
+                <div class="text-xs font-bold uppercase tracking-widest text-brass-600 mb-2">План впровадження</div>
+                <h2 class="font-serif text-3xl font-bold text-navy-900 mb-6">Дорожня карта проєкту (6 місяців)</h2>
+
+                <div class="space-y-4">
+                    <div class="flex gap-4 bg-white p-5 rounded-2xl border border-parchment-300">
+                        <div class="w-12 h-12 rounded-xl bg-navy-900 text-brass-400 font-serif font-bold text-lg flex items-center justify-center shrink-0">І</div>
+                        <div>
+                            <div class="text-xs font-bold text-brass-600 uppercase">Місяць 1 • Аудит та відбір</div>
+                            <h3 class="font-bold text-navy-900">Інвентаризація пріоритетних фондів</h3>
+                            <p class="text-sm text-slate-600 mt-1">Відбір найбільш цінних та вразливих нотних видань, історичних афіш коледжу та підготовка технічного завдання на 3D-зйомку корпусу.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 bg-white p-5 rounded-2xl border border-parchment-300">
+                        <div class="w-12 h-12 rounded-xl bg-navy-900 text-brass-400 font-serif font-bold text-lg flex items-center justify-center shrink-0">ІІ</div>
+                        <div>
+                            <div class="text-xs font-bold text-brass-600 uppercase">Місяці 2–3 • Польові та студійні роботи</div>
+                            <h3 class="font-bold text-navy-900">Безконтактне сканування та LiDAR 3D-зйомка</h3>
+                            <p class="text-sm text-slate-600 mt-1">Оцифрування нот і афіш у форматах TIFF/PDF та проведення лазерного 3D-сканування фасаду і концертних залів на Гімназійній набережній, 1А.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 bg-white p-5 rounded-2xl border border-parchment-300">
+                        <div class="w-12 h-12 rounded-xl bg-navy-900 text-brass-400 font-serif font-bold text-lg flex items-center justify-center shrink-0">ІІІ</div>
+                        <div>
+                            <div class="text-xs font-bold text-brass-600 uppercase">Місяці 4–5 • Каталогізація</div>
+                            <h3 class="font-bold text-navy-900">Опис метаданих (Dublin Core) та наповнення порталу</h3>
+                            <p class="text-sm text-slate-600 mt-1">Створення наукових паспортів об’єктів, інтеграція 3D-турів та запуск пошукової системи за авторами, роками та жанрами.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 bg-white p-5 rounded-2xl border border-parchment-300">
+                        <div class="w-12 h-12 rounded-xl bg-navy-900 text-brass-400 font-serif font-bold text-lg flex items-center justify-center shrink-0">ІV</div>
+                        <div>
+                            <div class="text-xs font-bold text-brass-600 uppercase">Місяць 6 • Презентація та інтеграція</div>
+                            <h3 class="font-bold text-navy-900">Відкриття архіву та інтеграція в освітній процес</h3>
+                            <p class="text-sm text-slate-600 mt-1">Публічний запуск ресурсу у зв’язці з офіційним сайтом <a href="https://hmu.net.ua/" target="_blank" class="underline text-brass-600">hmu.net.ua</a>, передача страхових копій на хмарне зберігання.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права колонка: Прикріплення документа проєкту та живий QR-код -->
+            <div class="lg:col-span-6">
+                <div class="bg-navy-900 text-parchment-50 rounded-3xl p-6 sm:p-8 border border-brass-500/40 shadow-xl h-full flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brass-500/20 text-brass-400 text-xs font-semibold mb-4">
+                            Інструмент для захисту та публікації
+                        </div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold mb-3">
+                            Паспорт проєкту та документація
+                        </h2>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                            Ви можете прикріпити сюди пряме посилання на ваш документ (Google Docs, PDF-заявку на Google Диску або презентацію). Сайт миттєво оновить кнопку перегляду та згенерує <strong>QR-код</strong> для демонстрації на екрані під час 5-хвилинного пітчу.
+                        </p>
+
+                        <!-- Поле для вставки посилання на документ -->
+                        <div class="bg-navy-950 rounded-2xl p-4 border border-slate-800 mb-6">
+                            <label for="docLinkInput" class="block text-xs font-semibold uppercase tracking-wider text-brass-400 mb-2">
+                                Посилання на ваш документ / презентацію (Google Drive, PDF, Docs):
+                            </label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="url" id="docLinkInput" placeholder="https://docs.google.com/document/d/..." 
+                                    class="flex-1 bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brass-500">
+                                <button onclick="saveDocumentLink()" class="px-4 py-2.5 rounded-xl bg-brass-500 hover:bg-brass-400 text-navy-950 font-bold text-sm transition-all cursor-pointer shrink-0">
+                                    Прикріпити
+                                </button>
+                            </div>
+                            <p id="docSaveStatus" class="text-xs text-emerald-400 mt-2 hidden">✓ Посилання збережено та оновлено в QR-коді!</p>
+                        </div>
+
+                        <!-- Блок перегляду документа та QR-коду -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-navy-800/80 rounded-2xl p-5 border border-slate-700">
+                            <div class="sm:col-span-7 space-y-3">
+                                <div class="text-xs text-slate-400 uppercase font-semibold">Активний документ проєкту:</div>
+                                <div id="activeDocTitle" class="font-serif text-lg font-bold text-parchment-50">
+                                    Паспорт проєкту «Цифровий камертон Харкова»
+                                </div>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <a id="openDocBtn" href="#passport-preview" onclick="openPassportModal(event)"
+                                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-parchment-50 text-navy-950 hover:bg-brass-400 font-bold text-xs transition-all">
+                                        <span>Відкрити документ</span>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                    </a>
+                                    <button onclick="copyShareLink()" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium cursor-pointer">
+                                        Копіювати посилання
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- QR-код -->
+                            <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white p-3 rounded-xl">
+                                <img id="projectQrImg" 
+                                    src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://hmu.net.ua/" 
+                                    alt="QR-код проєкту" 
+                                    class="w-32 h-32 object-contain"
+                                    onerror="this.src='https://placehold.co/160x160/FFFFFF/0F172A?text=QR+Code'">
+                                <span class="text-[10px] font-bold text-navy-900 mt-1.5 uppercase tracking-wider">Скануйте для перегляду</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                        <span>Партнерська база: КЗ «ХМФК ім. Б. М. Лятошинського» ХОР</span>
+                        <a href="https://hmu.net.ua/" target="_blank" class="text-brass-400 hover:underline">hmu.net.ua →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="bg-navy-950 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div>
+                <div class="font-serif text-xl font-bold text-parchment-50">Цифровий камертон Харкова</div>
+                <p class="text-xs text-slate-400 mt-1 max-w-xl">
+                    Цифровий проєкт збереження та оцифрування культурної спадщини Комунального закладу «Харківський музичний фаховий коледж ім. Б. М. Лятошинського» Харківської обласної ради (м. Харків, Гімназійна набережна, 1А).
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-4 text-xs">
+                <a href="https://hmu.net.ua/" target="_blank" rel="noopener noreferrer" class="text-brass-400 hover:underline font-medium">Офіційний портал коледжу (hmu.net.ua)</a>
+                <span>•</span>
+                <button onclick="openPassportModal(event)" class="hover:text-white cursor-pointer">Паспорт проєкту</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальне вікно: Детальний паспорт цифрового об'єкта -->
+    <div id="itemModal" class="hidden fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-parchment-50 text-navy-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-brass-500/40 p-6 sm:p-8 relative">
+            <button onclick="closeItemModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-parchment-200 hover:bg-parchment-300 flex items-center justify-center text-navy-900 font-bold cursor-pointer">✕</button>
+            
+            <div id="modalCategoryBadge" class="inline-block px-3 py-1 rounded-full bg-brass-500/15 text-brass-600 text-xs font-bold uppercase tracking-wider mb-3"></div>
+            <h3 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-2"></h3>
+            <p id="modalSubtitle" class="text-sm text-slate-500 mb-6"></p>
+
+            <!-- Візуальне прев'ю експоната (SVG-ілюстрація документа/нот/афіші/3D) -->
+            <div id="modalVisualBox" class="bg-navy-900 rounded-2xl p-6 mb-6 text-parchment-50 flex items-center justify-center"></div>
+
+            <div class="space-y-4 text-sm">
+                <p id="modalDescription" class="text-slate-700 leading-relaxed"></p>
+
+                <div class="bg-white rounded-2xl p-4 border border-parchment-300 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Інвентарний шифр:</span>
+                        <strong id="modalCode" class="text-navy-900 font-mono"></strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Датування / Період:</span>
+                        <strong id="modalDate" class="text-navy-900"></strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Стандарт оцифрування:</span>
+                        <strong id="modalSpec" class="text-navy-900"></strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Практична цінність:</span>
+                        <strong id="modalUse" class="text-emerald-800"></strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-parchment-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+                <a id="modalSourceLink" href="https://hmu.net.ua/" target="_blank" rel="noopener noreferrer" 
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-parchment-50 text-xs font-bold transition-all">
+                    <span>Переглянути розділ на hmu.net.ua</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+                <button onclick="showToast('Демо-файл метаданих (Dublin Core XML / PDF) підготовлено до завантаження')" 
+                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brass-500 hover:bg-brass-400 text-navy-950 text-xs font-bold cursor-pointer">
+                    Завантажити цифрову картку (PDF)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно: Вбудований Паспорт проєкту (якщо ще не прикріплено зовнішній Google Doc) -->
+    <div id="passportModal" class="hidden fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white text-navy-900 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-parchment-300 p-6 sm:p-10 relative">
+            <button onclick="closePassportModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-parchment-200 hover:bg-parchment-300 flex items-center justify-center font-bold cursor-pointer">✕</button>
+            
+            <div class="text-xs font-bold uppercase tracking-widest text-brass-600 mb-2">Паспорт культурно-цифрового проєкту</div>
+            <h3 class="font-serif text-3xl font-bold text-navy-900 mb-6">
+                «Цифровий камертон Харкова: збереження та оцифрування культурної спадщини музичного коледжу імені Б. М. Лятошинського»
+            </h3>
+
+            <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                <div class="p-4 rounded-2xl bg-parchment-100 border border-parchment-300">
+                    <strong class="text-navy-900 block mb-1">1. Об’єкт культурної спадщини:</strong>
+                    Фонди нотної бібліотеки, історичні концертні афіші, мистецькі проєкти та історична будівля КЗ «Харківський музичний фаховий коледж ім. Б. М. Лятошинського» ХОР (засн. 1883 р., м. Харків, Гімназійна набережна, 1А).
+                </div>
+                <div class="p-4 rounded-2xl bg-parchment-100 border border-parchment-300">
+                    <strong class="text-navy-900 block mb-1">2. Мета проєкту:</strong>
+                    Запобігання втраті унікальної музичної та архітектурної спадщини Слобожанщини в умовах воєнних загроз шляхом створення страхового цифрового фонду, 3D-фіксації будівлі та відкритого онлайн-каталогу.
+                </div>
+                <div class="p-4 rounded-2xl bg-parchment-100 border border-parchment-300">
+                    <strong class="text-navy-900 block mb-1">3. Ключові результати (KPI):</strong>
+                    <ul class="list-disc list-inside space-y-1 mt-1">
+                        <li>Оцифровано не менше 250 рідкісних нотних видань та рукописів (формат 600 DPI TIFF + PDF).</li>
+                        <li>Оцифровано та каталогізовано колекцію історичних і фестивальних афіш коледжу.</li>
+                        <li>Створено точну лазерну 3D-модель (LiDAR) історичного корпусу та Великого концертного залу.</li>
+                        <li>Запущено відкритий вебпортал із метаданими за стандартом Dublin Core.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap justify-end gap-3">
+                <button onclick="closePassportModal()" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold cursor-pointer">Закрити паспорт</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Спливаюче сповіщення (Toast замість alert) -->
+    <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-navy-900 text-parchment-50 px-5 py-3 rounded-xl shadow-2xl border border-brass-500 text-xs sm:text-sm font-medium"></div>
+
+    <script>
+        // База даних пілотного каталогу (Ноти, Афіші з hmu.net.ua, Архітектура 3D)
+        const catalogItems = [
+            {
+                id: 1,
+                category: 'notes',
+                categoryLabel: 'Нотні фонди',
+                title: 'Партитури та клавіри Б. М. Лятошинського (архівні примірники)',
+                subtitle: 'Фонд бібліотеки ХМФК ім. Б. М. Лятошинського',
+                description: 'Рідкісні прижиттєві та академічні видання творів Бориса Миколайовича Лятошинського (ім’я якого коледж носить з 1969 року), включаючи симфонічні та камерно-інструментальні твори з помітками харківських педагогів.',
+                code: 'KMC-LIB-1969-014',
+                date: 'XX ст. (архівне зібрання)',
+                spec: 'Безконтактне сканування 600 DPI (TIFF + OCR PDF)',
+                use: 'Відкритий доступ для студентів, диригентів та дослідників українського модернізму',
+                sourceUrl: 'https://hmu.net.ua/',
+                visualType: 'notes'
+            },
+            {
+                id: 2,
+                category: 'notes',
+                categoryLabel: 'Нотні фонди',
+                title: 'Нотні видання засновників харківської музичної школи (1883–1917)',
+                subtitle: 'Твори та редакції А. Бенша, К. Горського, Р. Геники',
+                description: 'Унікальні нотні друки кінця XIX — початку XX століття, пов’язані з діяльністю перших викладачів Харківського музичного училища, відкритого у 1883 році. Видання мають високу історико-текстологічну цінність.',
+                code: 'KMC-LIB-1883-002',
+                date: '1883–1917 рр.',
+                spec: '600 DPI, корекція пожовтіння паперу, Dublin Core',
+                use: 'Відродження забутого репертуару слобожанської композиторської школи',
+                sourceUrl: 'https://hmu.net.ua/',
+                visualType: 'notes'
+            },
+            {
+                id: 3,
+                category: 'posters',
+                categoryLabel: 'Афіші та програми',
+                title: 'Афіші мистецького проєкту «Харківська мистецька декада» та «Слобожанські награвання»',
+                subtitle: 'Сучасна концертна та конкурсна історія коледжу (hmu.net.ua)',
+                description: 'Цифрова колекція афіш, положень та програм всеукраїнських і міжнародних конкурсів та фестивалів, які коледж проводить навіть в умовах повномасштабної війни («Слобожанські награвання», «На крилах муз», «Сольфеджіада»).',
+                code: 'KMC-PST-2024-089',
+                date: '2020–2026 рр.',
+                spec: 'Векторні оригінали + архівні PDF/A',
+                use: 'Хроніка культурного опору та незламності мистецької освіти Харкова',
+                sourceUrl: 'https://hmu.net.ua/',
+                visualType: 'poster'
+            },
+            {
+                id: 4,
+                category: 'posters',
+                categoryLabel: 'Афіші та програми',
+                title: 'Історичні концертні афіші та програмки випускних вечорів коледжу',
+                subtitle: 'Літопис концертного життя на Гімназійній набережній',
+                description: 'Друковані та типографські афіші симфонічних, хорових і камерних концертів студентських колективів коледжу різних десятиліть — свідчення безперервності харківської виконавської традиції.',
+                code: 'KMC-PST-1950-112',
+                date: '1930–1990-ті рр.',
+                spec: '600 DPI кольорове сканування, розпізнавання тексту',
+                use: 'Музейна експозиція та база даних випускників коледжу',
+                sourceUrl: 'https://hmu.net.ua/',
+                visualType: 'poster'
+            },
+            {
+                id: 5,
+                category: 'architecture',
+                categoryLabel: 'Архітектура (3D)',
+                title: 'Лазерне 3D-сканування історичного корпусу коледжу',
+                subtitle: 'м. Харків, Гімназійна набережна, 1А',
+                description: 'Повна зовнішня 3D-фіксація історичної будівлі навчального закладу з точністю до 2 мм. Створює цифровий двійник пам’ятки для захисту від втрати внаслідок обстрілів та підготовки реставраційної документації.',
+                code: 'KMC-ARC-3D-001',
+                date: 'Актуальний стан фіксації',
+                spec: 'Наземний LiDAR-сканер + фотограмметрія (.E57 / .OBJ)',
+                use: 'Страховий архітектурний реєстр та проєкти відновлення Харкова',
+                sourceUrl: 'https://hmu.net.ua/',
+                visualType: '3d'
+            },
+            {
+                id: 6,
+                category: 'architecture',
+                categoryLabel: 'Архітектура (3D)',
+                title: 'Цифрова 3D-модель Великого та Малого концертних залів',
+                subtitle: 'Акустичний та інтер’єрний паспорт приміщень',
+                description: 'Детальна 3D-зйомка інтер’єрів Великого та Малого концертних залів (53 навчальні аудиторії та 2 зали), включаючи ліпнину, сценічний простір та геометрію стелі, що формує унікальну акустику.',
+                code: 'KMC-ARC-3D-002',
+                date: 'Актуальний стан фіксації',
+                spec: '360° панорами + хмара точок + акустичний профіль',
+                use: 'Віртуальні концерти, екскурсії та збереження акустичних параметрів',
+                sourceUrl: 'https://hmu.net.ua/',
+                visualType: '3d'
+            }
+        ];
+
+        // Інтерактивні зони будівлі (Блок 3)
+        const buildingZones = [
+            {
+                code: 'SCAN-ID: KMC-BLD-01 • LiDAR + Фотограмметрія',
+                title: 'Фасад та архітектурні деталі корпусу (Гімназійна набережна, 1А)',
+                desc: 'Лазерне наземне сканування (LiDAR) та фотограмметрія з високою деталізацією фіксують геометрію фасаду, карнизів, віконних прорізів та декоративних елементів. У разі пошкодження вибуховою хвилею ця модель слугує точним кресленням для автентичної реставрації.'
+            },
+            {
+                code: 'SCAN-ID: KMC-BLD-02 • Акустичний та інтер’єрний скан',
+                title: 'Великий та Малий концертні зали коледжу',
+                desc: 'Детальне внутрішнє сканування обох концертних залів фіксує геометрію стін, балконів і склепінь, яка відповідає за природну реверберацію та чистоту звучання інструментів. Дозволяє створити віртуальний тур залами коледжу.'
+            },
+            {
+                code: 'SCAN-ID: KMC-BLD-03 • Захист фондосховищ',
+                title: 'Бібліотека, фонотека та студія звукозапису',
+                desc: 'Фіксація приміщень, де зберігаються десятки тисяч нотних примірників та архівних записів, із прив’язкою цифрових каталогів до конкретних фондів та створенням плану евакуації цінностей.'
+            }
+        ];
+
+        function selectBuildingZone(index) {
+            const zone = buildingZones[index];
+            document.getElementById('zoneCode').textContent = zone.code;
+            document.getElementById('zoneTitle').textContent = zone.title;
+            document.getElementById('zoneDesc').textContent = zone.desc;
+
+            const tabs = document.querySelectorAll('.building-tab');
+            tabs.forEach((btn, i) => {
+                if (i === index) {
+                    btn.className = 'building-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brass-500 text-navy-950 transition-all cursor-pointer';
+                } else {
+                    btn.className = 'building-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-slate-700 transition-all cursor-pointer';
+                }
+            });
+        }
+
+        // Генерація SVG-мініатюр для карток каталогу
+        function getCategorySvg(type) {
+            if (type === 'notes') {
+                return `<svg class="w-12 h-12 text-brass-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                </svg>`;
+            }
+            if (type === 'poster') {
+                return `<svg class="w-12 h-12 text-brass-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/>
+                </svg>`;
+            }
+            return `<svg class="w-12 h-12 text-brass-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+            </svg>`;
+        }
+
+        // Рендер карток каталогу
+        function renderCatalog(filter = 'all') {
+            const grid = document.getElementById('catalogGrid');
+            const filtered = filter === 'all' ? catalogItems : catalogItems.filter(item => item.category === filter);
+
+            grid.innerHTML = filtered.map(item => `
+                <article onclick="openItemModal(${item.id})" 
+                    class="group bg-white rounded-2xl p-6 border border-parchment-300 hover:border-brass-500 shadow-sm hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-parchment-200 text-navy-800 text-xs font-bold">
+                                ${item.categoryLabel}
+                            </span>
+                            <span class="text-[11px] font-mono text-slate-400">${item.code}</span>
+                        </div>
+                        
+                        <div class="w-full h-32 rounded-xl bg-navy-900 mb-5 flex flex-col items-center justify-center p-4 group-hover:bg-navy-800 transition-colors">
+                            ${getCategorySvg(item.visualType)}
+                            <span class="text-[11px] text-parchment-200 mt-2 font-medium tracking-wide">${item.date}</span>
+                        </div>
+
+                        <h3 class="font-serif text-xl font-bold text-navy-900 group-hover:text-brass-600 transition-colors mb-2 leading-snug">
+                            ${item.title}
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-3 font-medium">${item.subtitle}</p>
+                        <p class="text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                            ${item.description}
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-parchment-200 flex items-center justify-between text-xs font-bold text-navy-900 group-hover:text-brass-600">
+                        <span>Відкрити цифровий паспорт</span>
+                        <span>→</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function filterCatalog(category) {
+            renderCatalog(category);
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-parchment-50 transition-all cursor-pointer';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-navy-800 border border-parchment-300 hover:border-brass-500 transition-all cursor-pointer';
+                }
+            });
+        }
+
+        // Модальне вікно об'єкта
+        function openItemModal(id) {
+            const item = catalogItems.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modalCategoryBadge').textContent = item.categoryLabel;
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalSubtitle').textContent = item.subtitle;
+            document.getElementById('modalDescription').textContent = item.description;
+            document.getElementById('modalCode').textContent = item.code;
+            document.getElementById('modalDate').textContent = item.date;
+            document.getElementById('modalSpec').textContent = item.spec;
+            document.getElementById('modalUse').textContent = item.use;
+            document.getElementById('modalSourceLink').href = item.sourceUrl;
+
+            const visualBox = document.getElementById('modalVisualBox');
+            visualBox.innerHTML = `
+                <div class="text-center">
+                    <div class="flex justify-center mb-2">${getCategorySvg(item.visualType)}</div>
+                    <div class="font-mono text-xs text-brass-400">ЦИФРОВА КОПІЯ ВЕРИФІКОВАНА • ${item.code}</div>
+                    <div class="text-xs text-slate-300 mt-1">Джерело фонду: КЗ «Харківський музичний фаховий коледж ім. Б. М. Лятошинського»</div>
+                </div>
+            `;
+
+            document.getElementById('itemModal').classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').classList.add('hidden');
+        }
+
+        // Модальне вікно вбудованого Паспорта проєкту
+        function openPassportModal(e) {
+            const customLink = localStorage.getItem('kamerton_doc_link');
+            if (customLink) {
+                // Якщо користувач прикріпив власний Google Doc / PDF, відкриваємо його
+                return;
+            }
+            if (e) e.preventDefault();
+            document.getElementById('passportModal').classList.remove('hidden');
+        }
+
+        function closePassportModal() {
+            document.getElementById('passportModal').classList.add('hidden');
+        }
+
+        // Збереження посилання на власний документ та оновлення QR-коду
+        function saveDocumentLink() {
+            const input = document.getElementById('docLinkInput');
+            const url = input.value.trim();
+            if (!url) {
+                showToast('Будь ласка, вставте посилання на Google Docs, Диск або PDF');
+                return;
+            }
+            localStorage.setItem('kamerton_doc_link', url);
+            applyCustomDocLink(url);
+            document.getElementById('docSaveStatus').classList.remove('hidden');
+            showToast('Посилання на документ прикріплено та оновлено в QR-коді!');
+        }
+
+        function applyCustomDocLink(url) {
+            const btn = document.getElementById('openDocBtn');
+            btn.href = url;
+            btn.target = '_blank';
+            btn.rel = 'noopener noreferrer';
+            btn.onclick = null;
+            btn.querySelector('span').textContent = 'Відкрити прикріплений документ';
+
+            const qrImg = document.getElementById('projectQrImg');
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
+        }
+
+        // Копіювання посилання в буфер обміну (безпечний спосіб для iFrame)
+        function copyShareLink() {
+            const urlToCopy = localStorage.getItem('kamerton_doc_link') || window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = urlToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Посилання скопійовано в буфер обміну!');
+        }
+
+        // Сповіщення Toast
+        function showToast(message) {
+            const box = document.getElementById('toastBox');
+            box.textContent = message;
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3200);
+        }
+
+        // Логіка таймера та панелі 5-хвилинного пітчу
+        let timerSeconds = 300;
+        let timerInterval = null;
+
+        function togglePitchHelper() {
+            const bar = document.getElementById('pitchHelperBar');
+            bar.classList.toggle('hidden');
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+            const display = document.getElementById('pitchTimerDisplay');
+            display.textContent = `${mins}:${secs}`;
+            if (timerSeconds <= 30) {
+                display.classList.add('text-red-400');
+            } else {
+                display.classList.remove('text-red-400');
+            }
+        }
+
+        function startStopTimer() {
+            const btn = document.getElementById('timerActionBtn');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.textContent = 'Продовжити';
+            } else {
+                btn.textContent = 'Пауза';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        btn.textContent = 'Завершено';
+                        showToast('5 хвилин виступу вичерпано!');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 300;
+            updateTimerDisplay();
+            document.getElementById('timerActionBtn').textContent = 'Старт';
+        }
+
+        // Ініціалізація при завантаженні сторінки
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCatalog('all');
+            const savedUrl = localStorage.getItem('kamerton_doc_link');
+            if (savedUrl) {
+                document.getElementById('docLinkInput').value = savedUrl;
+                applyCustomDocLink(savedUrl);
+            } else {
+                // За замовчуванням QR веде на поточну сторінку або офіційний сайт коледжу
+                const defaultQrUrl = window.location.href.startsWith('http') ? window.location.href : 'https://hmu.net.ua/';
+                document.getElementById('projectQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(defaultQrUrl)}`;
+            }
+        });
+    </script>
+</body>
+</html>
